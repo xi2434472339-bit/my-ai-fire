@@ -6,3 +6,6 @@ dist/
 .netlify
 .vercel
 tsconfig.tsbuildinfo
+*.log
+*.zip
+SIPolicy-inspection-output.txt
