@@ -5,6 +5,8 @@ import {
   Download,
   Upload,
   CheckCircle,
+  Eye,
+  EyeOff,
   Moon,
   Sun,
   Trash,
@@ -28,10 +30,12 @@ export function Toolbar({ onAdd, onOpenTrash, filteredCount }: ToolbarProps) {
   const exchangeRate = useLedgerStore((s) => s.exchangeRate);
   const selectedIds = useLedgerStore((s) => s.selectedIds);
   const darkMode = useLedgerStore((s) => s.darkMode);
+  const hideChannelColumn = useLedgerStore((s) => s.hideChannelColumn);
   const deleteSelected = useLedgerStore((s) => s.deleteSelected);
   const settleSelected = useLedgerStore((s) => s.settleSelected);
   const importRecords = useLedgerStore((s) => s.importRecords);
   const toggleDarkMode = useLedgerStore((s) => s.toggleDarkMode);
+  const toggleChannelColumn = useLedgerStore((s) => s.toggleChannelColumn);
   const getDeletedRecords = useLedgerStore((s) => s.getDeletedRecords);
 
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -104,6 +108,16 @@ export function Toolbar({ onAdd, onOpenTrash, filteredCount }: ToolbarProps) {
           className="hidden"
           onChange={handleImport}
         />
+
+        <Button
+          variant={hideChannelColumn ? 'default' : 'outline'}
+          onClick={toggleChannelColumn}
+          title={hideChannelColumn ? '显示渠道列' : '隐藏渠道列'}
+          aria-pressed={hideChannelColumn}
+        >
+          {hideChannelColumn ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
+          {hideChannelColumn ? '显示渠道' : '隐藏渠道'}
+        </Button>
 
         <Button variant="ghost" size="icon" onClick={toggleDarkMode} title="切换主题">
           {darkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}

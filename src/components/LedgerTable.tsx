@@ -84,10 +84,14 @@ export function LedgerTable({ records, onEdit }: LedgerTableProps) {
   const clearSelection = useLedgerStore((s) => s.clearSelection);
   const deleteRecord = useLedgerStore((s) => s.deleteRecord);
   const settleRecord = useLedgerStore((s) => s.settleRecord);
+  const hideChannelColumn = useLedgerStore((s) => s.hideChannelColumn);
 
   const [deleteTarget, setDeleteTarget] = useState<LedgerRecord | null>(null);
   const [settleTarget, setSettleTarget] = useState<LedgerRecord | null>(null);
 
+  const visibleColumns = hideChannelColumn
+    ? COLUMNS.filter((col) => col.key !== 'channel')
+    : COLUMNS;
   const allIds = records.map((r) => r.id);
   const allSelected = records.length > 0 && records.every((r) => selectedIds.includes(r.id));
 
@@ -108,13 +112,14 @@ export function LedgerTable({ records, onEdit }: LedgerTableProps) {
           <table className="w-full table-fixed border-collapse text-sm">
             <thead>
               <tr className="bg-ledger-header text-white">
-                {COLUMNS.map((col) => (
+                {visibleColumns.map((col) => (
                   <th
                     key={col.key}
                     className={cn(
                       'whitespace-nowrap px-2 py-2.5 text-left font-semibold',
                       col.sortable && 'cursor-pointer select-none hover:bg-blue-900/50',
                       COLUMN_WIDTHS[col.key],
+                      col.key === 'notes' && hideChannelColumn && 'w-[24%]',
                       COMPACT_COLUMNS.has(col.key) && 'px-1',
                       col.key !== 'notes'
                         && col.key !== 'select'
@@ -156,7 +161,7 @@ export function LedgerTable({ records, onEdit }: LedgerTableProps) {
             <tbody>
               {records.length === 0 ? (
                 <tr>
-                  <td colSpan={COLUMNS.length} className="px-4 py-12 text-center text-slate-500">
+                  <td colSpan={visibleColumns.length} className="px-4 py-12 text-center text-slate-500">
                     暂无数据，点击「新增记录」开始记账
                   </td>
                 </tr>
@@ -197,17 +202,19 @@ export function LedgerTable({ records, onEdit }: LedgerTableProps) {
                         {record.status}
                       </span>
                     </td>
-                    <td className="truncate px-2 py-2" title={record.channel || '未安排'}>
-                      {record.channel ? (
-                        <span className="inline-block rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-800 dark:bg-blue-900 dark:text-blue-200">
-                          {record.channel}
-                        </span>
-                      ) : (
-                        <span className="inline-block rounded-full bg-amber-200 px-2 py-0.5 text-xs font-semibold text-amber-900 dark:bg-amber-900 dark:text-amber-200">
-                          未安排
-                        </span>
-                      )}
-                    </td>
+                    {!hideChannelColumn && (
+                      <td className="truncate px-2 py-2" title={record.channel || '未安排'}>
+                        {record.channel ? (
+                          <span className="inline-block rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+                            {record.channel}
+                          </span>
+                        ) : (
+                          <span className="inline-block rounded-full bg-amber-200 px-2 py-0.5 text-xs font-semibold text-amber-900 dark:bg-amber-900 dark:text-amber-200">
+                            未安排
+                          </span>
+                        )}
+                      </td>
+                    )}
                     <td className="whitespace-normal break-words px-2 py-2" title={record.notes}>
                       {record.notes}
                     </td>

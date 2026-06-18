@@ -23,6 +23,7 @@ interface LedgerState {
   records: LedgerRecord[];
   exchangeRate: number;
   darkMode: boolean;
+  hideChannelColumn: boolean;
   filters: FilterState;
   sortField: SortField;
   sortDirection: SortDirection;
@@ -47,6 +48,7 @@ interface LedgerState {
 
   setExchangeRate: (rate: number) => void;
   toggleDarkMode: () => void;
+  toggleChannelColumn: () => void;
   setFilters: (filters: Partial<FilterState>) => void;
   resetFilters: () => void;
   setSort: (field: SortField) => void;
@@ -361,6 +363,7 @@ export const useLedgerStore = create<LedgerState>()(
       records: createSeedRecords(),
       exchangeRate: 7,
       darkMode: false,
+      hideChannelColumn: false,
       filters: { ...defaultFilters },
       sortField: 'date',
       sortDirection: 'desc',
@@ -437,6 +440,9 @@ export const useLedgerStore = create<LedgerState>()(
           return { darkMode };
         });
       },
+
+      toggleChannelColumn: () =>
+        set((state) => ({ hideChannelColumn: !state.hideChannelColumn })),
 
       setFilters: (filters) =>
         set((state) => ({ filters: { ...state.filters, ...filters } })),
@@ -688,6 +694,7 @@ export const useLedgerStore = create<LedgerState>()(
         removedRecords: state.removedRecords,
         exchangeRate: state.exchangeRate,
         darkMode: state.darkMode,
+        hideChannelColumn: state.hideChannelColumn,
         knownClients: state.knownClients,
         knownTypes: state.knownTypes,
         knownChannels: state.knownChannels,
@@ -713,6 +720,7 @@ export const useLedgerStore = create<LedgerState>()(
               ? p.exchangeRate
               : current.exchangeRate,
           darkMode: Boolean(p?.darkMode),
+          hideChannelColumn: Boolean(p?.hideChannelColumn),
           knownClients: normalizeKnownClients(p?.knownClients, current.knownClients),
           knownTypes: Array.isArray(p?.knownTypes) ? p.knownTypes : current.knownTypes,
           knownChannels: normalizeKnownChannels(p?.knownChannels),
