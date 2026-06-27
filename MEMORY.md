@@ -1,5 +1,9 @@
 # MEMORY
 
+## 2026-06-27
+
+- LedgerTable 组件拆分规则：`@/components/LedgerTable` 作为对外入口和 store 编排层；移动端卡片、PC 表格、列配置、排序图标、状态/渠道徽标、行操作按钮放在 `src/components/ledger-table/`，子组件通过 props 接收数据和回调，不直接新增 store 业务逻辑
+
 ## 项目记忆
 
 - 项目名称：戈瓦记账本 (sales-ledger)

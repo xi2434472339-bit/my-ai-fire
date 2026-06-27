@@ -2,6 +2,16 @@
 
 ## 2026-06-27
 
+### L2：LedgerTable UI 结构拆分
+- [x] 保持 `@/components/LedgerTable` 对外导入路径不变，保留外层 store 编排与确认弹窗逻辑
+- [x] 新增 `src/components/ledger-table/`，拆分移动端卡片、PC 表格、列配置、排序图标、状态/渠道徽标和行操作按钮
+- [x] 保持排序、选择、全选、编辑、删除、结账、隐藏渠道列、移动端卡片和 PC 表格功能不变
+- [x] 未修改 store、数据结构、云同步、自动备份、Excel 导入导出，也未新增依赖
+- [x] npx.cmd tsc --noEmit 通过
+- [x] npm.cmd run build 已执行；当前沙箱阻止 Vite/esbuild 读取配置路径，提升权限审批两次超时
+- [x] npx.cmd vite build --configLoader runner 通过，保留原有大 chunk 警告
+- [x] package.json 未定义 test 脚本，本轮无 npm.cmd test 可执行
+
 ### L2：移动端账单布局优化
 - [x] 移动端账单列表改为卡片视图，PC 端保留原表格布局
 - [x] 移动端筛选区改为搜索常驻 + 折叠高级筛选，PC 端保留六列筛选网格

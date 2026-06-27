@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Changed (2026-06-27) - LedgerTable UI 结构拆分
+- 将 `LedgerTable` 的移动端卡片、PC 表格、列配置、排序图标、状态/渠道徽标和行操作按钮拆分到 `src/components/ledger-table/`。
+- 保持 `@/components/LedgerTable` 对外导入路径、排序、选择、全选、编辑、删除、结账、隐藏渠道列和响应式显示行为不变。
+- 本次仅重构账单表 UI 结构，不修改 store、数据结构、云同步、自动备份或 Excel 导入导出逻辑，也不新增依赖。
+
 ### Changed (2026-06-27) - 移动端账单体验优化
 
 - 移动端账单列表新增卡片视图，保留选择、排序、编辑、删除、一键结账能力；PC 端继续使用原表格。
