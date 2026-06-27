@@ -83,11 +83,11 @@ function LedgerApp() {
     <div className="min-h-screen">
       <header className="border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 md:px-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-ledger-header text-white">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-ledger-header text-white">
               <BookOpen className="h-5 w-5" />
             </div>
-            <div>
+            <div className="min-w-0">
               <h1 className="text-xl font-bold tracking-tight">戈瓦记账本</h1>
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 专业记账 · 实时统计 · 多人云端同步
@@ -103,8 +103,8 @@ function LedgerApp() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl space-y-4 px-4 py-6 md:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <main className="mx-auto max-w-7xl space-y-4 px-4 pb-28 pt-6 md:px-6 md:pb-6">
+        <div className="flex flex-wrap items-stretch justify-between gap-3 md:items-center">
           <ExchangeRateSetting />
           <BackupStatus />
         </div>

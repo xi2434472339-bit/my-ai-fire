@@ -27,6 +27,10 @@
 - backups 权限检测：testBackupPermission 只操作 CloudBase backups 集合，新增 isPermissionTest 测试数据后立即删除同一条测试数据，不触碰 ledgers 集合
 - 环境安全：VITE_APP_ENV=development 时强制禁用云同步
 - 超过 30 天的 deletedAt tombstone 在 push 合并时转入 removedRecords
+- 移动端 UI 规范：优先使用 Tailwind 响应式分支，移动端账单列表用 `md:hidden` 卡片视图，PC 端表格用 `hidden md:block` 保留原布局
+- 移动端筛选规范：搜索常驻展示，渠道/客户/状态/日期等高级筛选折叠展示，并显示激活筛选数量
+- 移动端批量操作规范：选中记录后使用底部固定操作条处理批量结账/删除，主内容区需保留底部安全留白
+- 移动端弹窗规范：新增/编辑、确认弹窗优先使用底部贴边 + 内部滚动，桌面端保持居中弹窗
 
 ## 已知陷阱
 

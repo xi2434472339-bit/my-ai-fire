@@ -65,6 +65,12 @@ const COMPACT_COLUMNS = new Set<(typeof COLUMNS)[number]['key']>([
   'usd',
 ]);
 
+const MOBILE_SORTS: { field: SortField; label: string }[] = [
+  { field: 'date', label: '日期' },
+  { field: 'amount', label: '金额' },
+  { field: 'client', label: '客户' },
+];
+
 function SortIcon({ active, direction }: { active: boolean; direction: 'asc' | 'desc' }) {
   if (!active) return <ArrowUpDown className="ml-1 inline h-3 w-3 opacity-40" />;
   return direction === 'asc' ? (
@@ -105,9 +111,179 @@ export function LedgerTable({ records, onEdit }: LedgerTableProps) {
       ? 'bg-ledger-settled text-ledger-settledText dark:bg-pink-950/30 dark:text-pink-300'
       : 'bg-ledger-unsettled text-ledger-unsettledText dark:bg-green-950/30 dark:text-green-300';
 
+  const statusPillClass = (status: string) =>
+    status === '已结账'
+      ? 'bg-pink-100 text-pink-700 dark:bg-pink-950 dark:text-pink-200'
+      : 'bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-200';
+
+  const cardBorderClass = (status: string) =>
+    status === '已结账'
+      ? 'border-l-pink-300 dark:border-l-pink-700'
+      : 'border-l-green-300 dark:border-l-green-700';
+
   return (
     <>
-      <div className="overflow-hidden rounded-lg border border-slate-200 shadow-sm dark:border-slate-700">
+      <div className="space-y-3 md:hidden">
+        <div className="rounded-lg border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-300">
+              <input
+                type="checkbox"
+                checked={allSelected}
+                onChange={handleSelectAll}
+                className="h-4 w-4 rounded"
+                aria-label="全选当前列表"
+              />
+              全选当前列表
+            </label>
+            <span className="text-xs text-slate-500 dark:text-slate-400">
+              {selectedIds.length > 0 ? `已选 ${selectedIds.length} 条` : `共 ${records.length} 条`}
+            </span>
+          </div>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {MOBILE_SORTS.map((item) => (
+              <Button
+                key={item.field}
+                variant={sortField === item.field ? 'default' : 'outline'}
+                size="sm"
+                onClick={() => setSort(item.field)}
+              >
+                {item.label}
+                <SortIcon active={sortField === item.field} direction={sortDirection} />
+              </Button>
+            ))}
+          </div>
+        </div>
+
+        {records.length === 0 ? (
+          <div className="rounded-lg border border-dashed border-slate-300 bg-white px-4 py-12 text-center text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-900">
+            暂无数据，点击「新增记录」开始记账
+          </div>
+        ) : (
+          records.map((record) => {
+            const selected = selectedIds.includes(record.id);
+
+            return (
+              <article
+                key={record.id}
+                className={cn(
+                  'rounded-lg border border-l-4 bg-white p-3 shadow-sm dark:border-slate-700 dark:bg-slate-900',
+                  cardBorderClass(record.status),
+                  selected && 'ring-2 ring-blue-400',
+                )}
+              >
+                <div className="flex items-start gap-3">
+                  <input
+                    type="checkbox"
+                    checked={selected}
+                    onChange={() => toggleSelect(record.id)}
+                    className="mt-1 h-4 w-4 shrink-0 rounded"
+                    aria-label={`选择 ${record.client}`}
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <h3 className="break-words text-base font-semibold text-slate-900 dark:text-white">
+                          {record.client}
+                        </h3>
+                        <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                          {formatDateChinese(record.date)} · {record.type || '未填写类型'}
+                        </p>
+                      </div>
+                      <span
+                        className={cn(
+                          'shrink-0 rounded-full px-2 py-0.5 text-xs font-medium',
+                          statusPillClass(record.status),
+                        )}
+                      >
+                        {record.status}
+                      </span>
+                    </div>
+
+                    <div className="mt-3 grid grid-cols-2 gap-2 text-sm">
+                      <div className="rounded-md bg-slate-50 p-2 dark:bg-slate-800">
+                        <div className="text-xs text-slate-500 dark:text-slate-400">金额</div>
+                        <div className="break-all font-semibold text-slate-900 dark:text-white">
+                          {formatRmb(record.amount)}
+                        </div>
+                      </div>
+                      <div className="rounded-md bg-slate-50 p-2 dark:bg-slate-800">
+                        <div className="text-xs text-slate-500 dark:text-slate-400">USDT</div>
+                        <div className="break-all font-semibold text-slate-900 dark:text-white">
+                          {formatUsd(record.usd)}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-xs text-slate-500 dark:text-slate-400">数量</div>
+                        <div className="font-medium">{record.quantity}</div>
+                      </div>
+                      <div>
+                        <div className="text-xs text-slate-500 dark:text-slate-400">单价</div>
+                        <div className="font-medium">{record.unitPrice}</div>
+                      </div>
+                    </div>
+
+                    {!hideChannelColumn && (
+                      <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+                        <span className="text-xs text-slate-500 dark:text-slate-400">渠道</span>
+                        {record.channel ? (
+                          <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+                            {record.channel}
+                          </span>
+                        ) : (
+                          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-200">
+                            未安排
+                          </span>
+                        )}
+                      </div>
+                    )}
+
+                    {record.notes && (
+                      <p className="mt-2 break-words text-sm text-slate-600 dark:text-slate-300">
+                        {record.notes}
+                      </p>
+                    )}
+
+                    <div className="mt-3 grid grid-cols-3 gap-2">
+                      {record.status === '未结' && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="text-green-700 dark:text-green-400"
+                          onClick={() => setSettleTarget(record)}
+                        >
+                          <CheckCircle className="h-3.5 w-3.5" />
+                          结账
+                        </Button>
+                      )}
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className={record.status === '未结' ? '' : 'col-start-2'}
+                        onClick={() => onEdit(record)}
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                        编辑
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-red-600 hover:bg-red-50 dark:hover:bg-red-950"
+                        onClick={() => setDeleteTarget(record)}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        删除
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            );
+          })
+        )}
+      </div>
+
+      <div className="hidden overflow-hidden rounded-lg border border-slate-200 shadow-sm dark:border-slate-700 md:block">
         <div className="overflow-hidden">
           <table className="w-full table-fixed border-collapse text-sm">
             <thead>

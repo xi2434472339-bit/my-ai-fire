@@ -10,6 +10,7 @@ import {
   Moon,
   Sun,
   Trash,
+  X,
 } from 'lucide-react';
 import { useLedgerStore } from '@/store/useLedgerStore';
 import { exportToExcel, importFromExcel } from '@/lib/excel';
@@ -33,6 +34,7 @@ export function Toolbar({ onAdd, onOpenTrash, filteredCount }: ToolbarProps) {
   const hideChannelColumn = useLedgerStore((s) => s.hideChannelColumn);
   const deleteSelected = useLedgerStore((s) => s.deleteSelected);
   const settleSelected = useLedgerStore((s) => s.settleSelected);
+  const clearSelection = useLedgerStore((s) => s.clearSelection);
   const importRecords = useLedgerStore((s) => s.importRecords);
   const toggleDarkMode = useLedgerStore((s) => s.toggleDarkMode);
   const toggleChannelColumn = useLedgerStore((s) => s.toggleChannelColumn);
@@ -73,7 +75,57 @@ export function Toolbar({ onAdd, onOpenTrash, filteredCount }: ToolbarProps) {
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="space-y-2 md:hidden">
+        <div className="grid grid-cols-2 gap-2">
+          <Button onClick={onAdd} className="col-span-2">
+            <Plus className="h-4 w-4" />
+            新增记录
+          </Button>
+
+          <Button variant="outline" onClick={handleExport}>
+            <Download className="h-4 w-4" />
+            导出
+          </Button>
+
+          <Button variant="outline" onClick={() => fileRef.current?.click()}>
+            <Upload className="h-4 w-4" />
+            导入
+          </Button>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Button
+            variant={hideChannelColumn ? 'default' : 'outline'}
+            onClick={toggleChannelColumn}
+            title={hideChannelColumn ? '显示渠道列' : '隐藏渠道列'}
+            aria-pressed={hideChannelColumn}
+            className="flex-1"
+          >
+            {hideChannelColumn ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
+            {hideChannelColumn ? '显示渠道' : '隐藏渠道'}
+          </Button>
+
+          <Button variant="ghost" size="icon" onClick={toggleDarkMode} title="切换主题">
+            {darkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          </Button>
+
+          <Button variant="outline" onClick={onOpenTrash} title="回收站" className="relative">
+            <Trash className="h-4 w-4" />
+            回收站
+            {trashCount > 0 && (
+              <span className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[10px] text-white">
+                {trashCount}
+              </span>
+            )}
+          </Button>
+        </div>
+
+        <div className="text-right text-sm text-slate-500 dark:text-slate-400">
+          显示 {filteredCount} / {records.filter((r) => !r.deletedAt).length} 条
+        </div>
+      </div>
+
+      <div className="hidden flex-wrap items-center gap-2 md:flex">
         <Button onClick={onAdd}>
           <Plus className="h-4 w-4" />
           新增记录
@@ -101,13 +153,6 @@ export function Toolbar({ onAdd, onOpenTrash, filteredCount }: ToolbarProps) {
           <Upload className="h-4 w-4" />
           导入 Excel
         </Button>
-        <input
-          ref={fileRef}
-          type="file"
-          accept=".xlsx,.xls"
-          className="hidden"
-          onChange={handleImport}
-        />
 
         <Button
           variant={hideChannelColumn ? 'default' : 'outline'}
@@ -137,6 +182,40 @@ export function Toolbar({ onAdd, onOpenTrash, filteredCount }: ToolbarProps) {
           显示 {filteredCount} / {records.filter((r) => !r.deletedAt).length} 条
         </span>
       </div>
+
+      <input
+        ref={fileRef}
+        type="file"
+        accept=".xlsx,.xls"
+        className="hidden"
+        onChange={handleImport}
+      />
+
+      {selectedCount > 0 && (
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-2xl dark:border-slate-700 dark:bg-slate-900 md:hidden">
+          <div className="mx-auto max-w-7xl">
+            <div className="mb-2 flex items-center justify-between gap-3">
+              <span className="text-sm font-semibold text-slate-800 dark:text-slate-100">
+                已选 {selectedCount} 条
+              </span>
+              <Button variant="ghost" size="sm" onClick={clearSelection}>
+                <X className="h-4 w-4" />
+                取消选择
+              </Button>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <Button variant="success" onClick={() => setConfirmSettle(true)}>
+                <CheckCircle className="h-4 w-4" />
+                批量结账
+              </Button>
+              <Button variant="danger" onClick={() => setConfirmDelete(true)}>
+                <Trash2 className="h-4 w-4" />
+                批量删除
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <ConfirmDialog
         open={confirmDelete}

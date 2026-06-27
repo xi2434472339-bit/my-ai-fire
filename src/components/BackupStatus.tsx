@@ -106,8 +106,8 @@ export function BackupStatus() {
   const ModeIcon = cloudEnabled ? Cloud : HardDrive;
 
   return (
-    <section className="rounded-lg border border-slate-200 bg-white p-3 text-sm shadow-sm dark:border-slate-700 dark:bg-slate-900">
-      <div className="flex flex-wrap items-center gap-3">
+    <section className="w-full rounded-lg border border-slate-200 bg-white p-3 text-sm shadow-sm dark:border-slate-700 dark:bg-slate-900 lg:w-auto">
+      <div className="grid gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
         <label className="inline-flex items-center gap-2 text-slate-700 dark:text-slate-300">
           <input
             type="checkbox"
@@ -122,6 +122,7 @@ export function BackupStatus() {
           variant={backupStatus === 'error' ? 'danger' : 'outline'}
           onClick={handleManualBackup}
           disabled={backupStatus === 'backing-up'}
+          className="w-full sm:w-auto"
         >
           {buttonLabel}
         </Button>
@@ -131,13 +132,14 @@ export function BackupStatus() {
           onClick={handlePermissionCheck}
           disabled={!cloudEnabled || checkingPermission}
           title={cloudEnabled ? '检测 CloudBase backups 集合权限' : '本地模式无需检测云端权限'}
+          className="w-full sm:w-auto"
         >
           <ShieldCheck className="h-4 w-4" />
           {checkingPermission ? '检测中...' : '检测权限'}
         </Button>
       </div>
 
-      <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+      <div className="mt-2 grid gap-1 text-xs text-slate-500 dark:text-slate-400 sm:flex sm:flex-wrap sm:items-center sm:gap-x-5">
         <span>上一次备份时间：{formatBackupTime(lastBackupAt)}</span>
         <span className="inline-flex items-center gap-1">
           <ModeIcon className="h-3.5 w-3.5" />

@@ -39,11 +39,15 @@ export function ConfirmDialog({
           />
           <p className="text-sm text-slate-600 dark:text-slate-300">{description}</p>
         </div>
-        <div className="flex justify-end gap-2">
-          <Button variant="outline" onClick={onClose}>
+        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <Button variant="outline" onClick={onClose} className="w-full sm:w-auto">
             取消
           </Button>
-          <Button variant={variant === 'danger' ? 'danger' : 'default'} onClick={handleConfirm}>
+          <Button
+            variant={variant === 'danger' ? 'danger' : 'default'}
+            onClick={handleConfirm}
+            className="w-full sm:w-auto"
+          >
             {confirmLabel}
           </Button>
         </div>

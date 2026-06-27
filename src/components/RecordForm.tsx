@@ -107,7 +107,7 @@ export function RecordForm({ open, onClose, record }: RecordFormProps) {
           </datalist>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="date">日期</Label>
             <Input
@@ -149,7 +149,7 @@ export function RecordForm({ open, onClose, record }: RecordFormProps) {
           </datalist>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="quantity">数量</Label>
             <Input
@@ -179,13 +179,13 @@ export function RecordForm({ open, onClose, record }: RecordFormProps) {
         </div>
 
         <div className="rounded-md bg-slate-50 p-3 text-sm dark:bg-slate-800">
-          <div className="flex justify-between">
+          <div className="flex justify-between gap-3">
             <span>金额 (RMB)</span>
-            <span className="font-bold text-red-600">{formatRmb(amount)}</span>
+            <span className="break-all text-right font-bold text-red-600">{formatRmb(amount)}</span>
           </div>
-          <div className="mt-1 flex justify-between">
+          <div className="mt-1 flex justify-between gap-3">
             <span>USTD</span>
-            <span className="font-medium">{usd.toFixed(2)}</span>
+            <span className="break-all text-right font-medium">{usd.toFixed(2)}</span>
           </div>
         </div>
 
@@ -215,11 +215,11 @@ export function RecordForm({ open, onClose, record }: RecordFormProps) {
           />
         </div>
 
-        <div className="flex justify-end gap-2 pt-2">
-          <Button type="button" variant="outline" onClick={onClose}>
+        <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
+          <Button type="button" variant="outline" onClick={onClose} className="w-full sm:w-auto">
             取消
           </Button>
-          <Button type="submit">{record ? '保存' : '添加'}</Button>
+          <Button type="submit" className="w-full sm:w-auto">{record ? '保存' : '添加'}</Button>
         </div>
       </form>
     </Dialog>
